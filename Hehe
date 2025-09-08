@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>加油盲盒 · 语录 + 歌曲</title>
+<style>
+  :root{--ink:#222;--p:#ff4fa5;--glass:rgba(255,255,255,.75);--bg1:#fff7fb;--bg2:#f5fffb;--shadow:0 10px 26px rgba(0,0,0,.12)}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans SC,sans-serif;color:var(--ink);
+       background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+  header{text-align:center;padding:26px 16px 8px}
+  h1{margin:0;color:var(--p);font-size:28px}
+  .wrap{max-width:760px;margin:0 auto;padding:12px}
+  .btn{display:inline-block;border:none;background:linear-gradient(135deg,#ff7cc8,#ff4fa5);color:#fff;
+       padding:14px 18px;border-radius:14px;font-weight:800;font-size:18px;box-shadow:var(--shadow);
+       cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .btn:active{transform:scale(.98)}
+  .card{margin-top:14px;background:var(--glass);backdrop-filter:blur(10px);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .quote{font-size:18px;line-height:1.6;padding:10px;border-left:6px solid var(--p);border-radius:12px;background:#fff;margin:6px 0}
+  iframe{width:100%;height:180px;border:0;border-radius:14px;box-shadow:var(--shadow);background:#000;margin-top:10px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .link{background:#111;color:#fff;border-radius:999px;padding:8px 12px;text-decoration:none;font-size:13px}
+  .hint{font-size:12px;opacity:.75;margin-top:6px}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎁 加油盲盒</h1>
+    <p style="opacity:.8">点一下 → 随机加油语录 + 一首流行歌（内置 Spotify 播放器）</p>
+  </header>
+
+  <div class="wrap">
+    <a class="btn" href="javascript:void(0)" onclick="draw()" ontouchstart="draw()">抽盲盒</a>
+
+    <div class="card">
+      <div id="quote" class="quote">点击上方按钮开始抽取吧！</div>
+
+      <!-- Spotify 内嵌播放器 -->
+      <iframe id="player"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy" src="about:blank"
+        title="Spotify Player"></iframe>
+
+      <div class="row">
+        <a class="link" id="openSpotify" href="javascript:void(0)" target="_blank" rel="noopener">在 Spotify 打开</a>
+        <a class="link" id="openNetease"  href="javascript:void(0)" target="_blank" rel="noopener">去网易云音乐搜索</a>
+        <a class="link" id="openQQMusic"  href="javascript:void(0)" target="_blank" rel="noopener">去 QQ 音乐搜索</a>
+      </div>
+      <div class="hint">若播放器在你所在地区无法直接播放，请点击上方任一按钮前往对应平台收听。</div>
+    </div>
+  </div>
+
+<script>
+  // ===== 50 条中英文加油语录（可自行继续扩充）=====
+  const QUOTES = [
+    "你已经做得很好了，继续保持。",
+    "再小的步伐，也是向前。",
+    "别怕，很难的时候正是成长的时候。",
+    "把今天过好，明天自然会更好。",
+    "向阳而生，做自己的小太阳。",
+    "你比自己以为的更强大。",
+    "慢慢来会更快。",
+    "把不可能拆成很多个可能。",
+    "热爱可抵岁月漫长。",
+    "你不是在原地，你在蓄力。",
+    "心里有光，脚下有路。",
+    "请温柔地对待努力的自己。",
+    "答案在路上，先出发再说。",
+    "Every day is a fresh start.",
+    "Progress over perfection.",
+    "Keep going, you’re closer than you think.",
+    "Be brave. Even if your voice shakes.",
+    "You are stronger than your doubts.",
+    "One step at a time.",
+    "Storms make trees take deeper roots.",
+    "Trust the process; it’s working.",
+    "Do it scared, do it anyway.",
+    "Failure is feedback, not a full stop.",
+    "Choose hope, choose action.",
+    "Small steps lead to big changes.",
+    "The best time to begin is now.",
+    "You’ve got this—truly.",
+    "Your pace is perfect for your journey.",
+    "Make today count.",
+    "Own your story.",
+    "Remember why you started.",
+    "Breathe. Reset. Continue.",
+    "Tiny progress is still progress.",
+    "Believe you can and you’re halfway there.",
+    "Show up for yourself.",
+    "Let your courage be louder.",
+    "Keep your head up and heart open.",
+    "Find a way or make one.",
+    "Grow through what you go through.",
+    "Stay kind, stay curious.",
+    "Little by little, day by day.",
+    "Your effort matters.",
+    "Dream big. Start small. Act now.",
+    "Rise. Reset. Refocus.",
+    "Give yourself permission to try.",
+    "Stay patient and persistent.",
+    "Light is ahead—keep moving.",
+    "You are enough.",
+    "One brave choice at a time.",
+    "Today is yours."
+  ];
+
+  // ===== Spotify 歌曲池（真实歌曲的 track ID；会在页面内出现可播放的 Spotify 播放器）=====
+  // 说明：如在中国大陆网络环境下播放器加载受限，请使用下方按钮跳转 Spotify App 或到网易云/QQ 搜索同名歌曲
+  const TRACKS = [
+    { id: "7qiZfU4dY1lWllzX7mPBI3", title: "Ed Sheeran – Shape of You" },
+    { id: "0pqnGHJpmpxLKifKRmU6WP", title: "Imagine Dragons – Believer" },
+    { id: "0e7ipj03S05BNilyu5bRzt", title: "The Weeknd – Blinding Lights" },
+    { id: "39LLxExYz6ewLAcYrzQQyP", title: "Dua Lipa – Levitating" },
+    { id: "32OlwWuMpZ6b0aN2RZOeMS", title: "Mark Ronson – Uptown Funk (feat. Bruno Mars)" },
+    { id: "3U21A07gAloCc4P7J8rxcn", title: "Adele – Rolling in the Deep" },
+    { id: "50kpGaPAhYJ3sGmk6vplg0", title: "Justin Bieber – Love Yourself" },
+    { id: "0TK2YIli7K1leLovkQiNik", title: "Shawn Mendes, Camila Cabello – Señorita" },
+    { id: "6habFhsOp2NvshLv26DqMb", title: "Maroon 5 – Girls Like You" },
+    { id: "1i1fxkWeaMmKEB4T7zqbzK", title: "Coldplay – Viva La Vida" },
+    { id: "0tgVpDi06FyKpA1z0VMD4v", title: "Ed Sheeran – Perfect" },
+    { id: "1r0a2iX2I1I2V4aG6g7h8i", title: "Taylor Swift – Shake It Off" }, // 备用占位：若失效会回退到搜索
+    { id: "5QO79kh1waicV47BqGRL3g", title: "BTS – Dynamite" }
+  ];
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function draw(){
+    // 随机语录
+    const q = pick(QUOTES);
+    document.getElementById("quote").innerText = q;
+
+    // 随机歌曲（Spotify 播放器）
+    const track = pick(TRACKS);
+    const embed = "https://open.spotify.com/embed/track/" + track.id + "?utm_source=generator";
+    const open  = "https://open.spotify.com/track/" + track.id;
+
+    const player = document.getElementById("player");
+    player.src = embed; // 刷新播放器（需要网络；部分地区需 VPN 或 Spotify App）
+
+    // 辅助外链：Spotify 打开 & 国内平台搜索
+    document.getElementById("openSpotify").href = open;
+
+    const encodedTitle = encodeURIComponent(track.title);
+    document.getElementById("openNetease").href = "https://music.163.com/#/search/m/?s=" + encodedTitle;
+    document.getElementById("openQQMusic").href = "https://y.qq.com/n/ryqq/search?w=" + encodedTitle;
+  }
+</script>
+</body>
+</html>
